@@ -1,0 +1,26 @@
+fireworks-tray for Debian and Ubuntu
+=================================
+
+This package installs the extension system-wide at:
+
+  /usr/share/gnome-shell/extensions/fireworks-tray@awkto.github.io
+
+GNOME Shell extensions are enabled per user, so the package deliberately does
+not change dconf settings from its root post-installation process.
+
+If you previously installed the release zip, uninstall that per-user copy
+before installing this package so it does not shadow the system copy:
+
+  gnome-extensions uninstall fireworks-tray@awkto.github.io
+
+After the first installation, log out and back in, then run as your desktop
+user:
+
+  gnome-extensions enable fireworks-tray@awkto.github.io
+
+Open settings with:
+
+  gnome-extensions prefs fireworks-tray@awkto.github.io
+
+Upgrading the package replaces the system extension files in place. Restart the GNOME
+session after an upgrade if the running shell has not picked up the new code.

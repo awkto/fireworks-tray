@@ -1,0 +1,32 @@
+name: Build
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet build src/FireworksTray -c Release
+      - run: dotnet run --project tests -c Release
+      - run: dotnet run --project smoke -c Release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-ui
+          path: '*.png'
+  gnome:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y gjs gir1.2-secret-1 gir1.2-soup-3.0
+      - run: |
+          gjs -m tests/test.js
+          for source in gnome-extension/*.js; do node --input-type=module --check < "$source"; done
+          bash tools/pack-gnome.sh
+          bash tools/pack-deb.sh 0.0.0

@@ -1,0 +1,8 @@
+{
+  "uuid": "fireworks-tray@awkto.github.io",
+  "name": "Fireworks AI Tray",
+  "description": "Prepaid credit, monthly spend and low budget alerts for Fireworks AI.",
+  "shell-version": ["45", "46", "47", "48", "49", "50"],
+  "url": "https://github.com/awkto/fireworks-tray",
+  "settings-schema": "org.gnome.shell.extensions.fireworks-tray"
+}
