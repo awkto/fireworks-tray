@@ -40,7 +40,7 @@ class Tray : ApplicationContext
         return label;
     }
 
-    Tray()
+    internal Tray()
     {
         try {
             config = JsonSerializer.Deserialize<Settings>(ProtectedData.Unprotect(
