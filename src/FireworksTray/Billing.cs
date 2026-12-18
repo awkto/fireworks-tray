@@ -6,6 +6,15 @@ record Billing(string Account, decimal Balance, decimal Spent, decimal Cap)
 {
     public string CapText => Cap == 9999999m ? "∞" : Money(Cap);
     public decimal Remaining => Math.Max(0, Math.Min(Balance, Cap - Spent));
+    public string Percentage(decimal total)
+    {
+        if (total <= 0) return "—";
+        if (Remaining == 0) return "0%";
+        if (Remaining * 100 < total) return "<1%";
+        return Math.Min(100m, decimal.Round(Remaining * 100 / total, 0,
+            MidpointRounding.AwayFromZero)) + "%";
+    }
+
     public int Level(decimal warning) => Remaining == 0 ? 2 : Remaining <= warning ? 1 : 0;
     public static string Money(decimal n) => n.ToString("C2", CultureInfo.GetCultureInfo("en-US"));
     static readonly HttpClient Http = new(new HttpClientHandler { AllowAutoRedirect = false })

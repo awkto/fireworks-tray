@@ -19,6 +19,19 @@ means exhausted, and grey means unavailable. Both notify on entering low or exha
 states, including at startup. Each checks every five minutes and offers manual refresh.
 Billing can lag behind usage. Other service limits and automatic credit reloads can affect access.
 
+## Percentage mode
+
+In Settings, enable **Show percentage in tray and alerts**, enter **Total for 100% (USD)**
+and save. The default reference is $250. With $125 available, the tray shows 50%.
+After a top-up, adjust the total yourself if your reference amount changes.
+The setting is local and has no effect on Fireworks billing or auto-reload.
+
+The percentage uses available dollars after applying the monthly cap. It rounds to
+the nearest whole percent, shows <1% for small positive amounts and stops at 100%.
+Windows replaces the burst with the percentage. Both trays and their alerts hide
+dollar values in this mode. Click to see the full dollar breakdown.
+The low balance warning is still set in dollars.
+
 ## Windows
 
 Run the x64 setup EXE for a per-user install with optional startup at login, or extract

@@ -3,5 +3,7 @@
     <key name="account" type="s"><default>''</default></key>
     <key name="warning" type="i"><range min="0" max="1000000"/><default>25</default></key>
     <key name="revision" type="i"><default>0</default></key>
+    <key name="percent" type="b"><default>false</default></key>
+    <key name="total" type="d"><range min="0.01" max="10000000.0"/><default>250.0</default></key>
   </schema>
 </schemalist>

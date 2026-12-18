@@ -1,4 +1,4 @@
-import Gtk from 'gi://Gtk';
+import Gtk from 'gi://Gtk?version=4.0';
 import Adw from 'gi://Adw';
 import Secret from 'gi://Secret?version=1';
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
@@ -20,6 +20,14 @@ export default class Preferences extends ExtensionPreferences {
         group.add(key);
         group.add(account);
         group.add(warning);
+        const percent = new Adw.SwitchRow({title: 'Show percentage in tray and alerts',
+            active: settings.get_boolean('percent')});
+        const total = new Adw.SpinRow({title: 'Total for 100% (USD)', digits: 2,
+            sensitive: percent.active, adjustment: new Gtk.Adjustment({
+                lower: 0.01, upper: 10000000, step_increment: 1, value: settings.get_double('total')})});
+        percent.connect('notify::active', () => { total.sensitive = percent.active; });
+        group.add(percent);
+        group.add(total);
         const buttons = new Adw.ActionRow({title: 'GNOME Keyring'});
         group.add(buttons);
         const save = new Gtk.Button({label: 'Save', valign: Gtk.Align.CENTER});
@@ -36,6 +44,8 @@ export default class Preferences extends ExtensionPreferences {
                         throw Error();
                     settings.set_string('account', account.text.trim());
                     settings.set_int('warning', Math.round(warning.value));
+                    settings.set_double('total', total.value);
+                    settings.set_boolean('percent', percent.active);
                     settings.set_int('revision', settings.get_int('revision') + 1);
                     key.text = '';
                     buttons.title = clear ? 'Key removed' : 'Saved';

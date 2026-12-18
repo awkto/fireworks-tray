@@ -10,5 +10,9 @@ class Smoke
         tray.Display(new Billing("demo", 128.43m, 89m, 100));
         tray.Capture("monthly.png");
         tray.ExitThread();
+        using var percent = new Tray(previewPercent: true);
+        percent.Display(new Billing("demo", 125m, 5m, 9999999));
+        percent.CheckPercentage("50%");
+        percent.ExitThread();
     }
 }

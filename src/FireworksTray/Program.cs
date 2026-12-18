@@ -4,7 +4,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using FireworksTray.Services;
 
-record Settings(string Key, string Account, int Warning);
+record Settings(string Key, string Account, int Warning, bool Percent = false, decimal Total = 250m);
 
 class Tray : ApplicationContext
 {
@@ -40,12 +40,14 @@ class Tray : ApplicationContext
         return label;
     }
 
-    internal Tray()
+    internal Tray(bool previewPercent = false)
     {
         try {
             config = JsonSerializer.Deserialize<Settings>(ProtectedData.Unprotect(
                 File.ReadAllBytes(FilePath), null, DataProtectionScope.CurrentUser)) ?? config;
         } catch (Exception e) when (e is IOException or CryptographicException or JsonException) { }
+        if (config.Total <= 0) config = config with { Total = 250m };
+        if (previewPercent) config = new("", "", 25, true);
         popup.ClientSize = new Size(Scale(344), Scale(244));
         Row("FIREWORKS AI    /    AVAILABLE", 10, 9).ForeColor = Color.Lavender;
         remaining = Row("—", 36, 24);
@@ -83,14 +85,29 @@ class Tray : ApplicationContext
 
     [DllImport("user32.dll")]
     static extern bool DestroyIcon(IntPtr handle);
-    void Draw(Color color)
+    void Draw(Color color, string? percentage = null)
     {
         using var bitmap = new Bitmap(64,64);
         using var g = Graphics.FromImage(bitmap);
         g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-        g.TranslateTransform(32,32);
-        using var pen = new Pen(color,8) { StartCap=System.Drawing.Drawing2D.LineCap.Round, EndCap=System.Drawing.Drawing2D.LineCap.Round };
-        for (int i=0;i<8;i++) { g.DrawLine(pen,0,12,0,26); g.RotateTransform(45); }
+        if (percentage is null)
+        {
+            g.TranslateTransform(32,32);
+            using var pen = new Pen(color,8) { StartCap=System.Drawing.Drawing2D.LineCap.Round, EndCap=System.Drawing.Drawing2D.LineCap.Round };
+            for (int i=0;i<8;i++) { g.DrawLine(pen,0,12,0,26); g.RotateTransform(45); }
+        }
+        else
+        {
+            using var path = new System.Drawing.Drawing2D.GraphicsPath();
+            path.AddString(percentage, SystemFonts.MessageBoxFont!.FontFamily, (int)FontStyle.Bold,
+                48, Point.Empty, StringFormat.GenericTypographic);
+            var bounds = path.GetBounds();
+            using var transform = new System.Drawing.Drawing2D.Matrix(bounds,
+                new PointF[] { new(1, 9), new(63, 9), new(1, 55) });
+            path.Transform(transform);
+            using var brush = new SolidBrush(color);
+            g.FillPath(brush, path);
+        }
         var handle = bitmap.GetHicon();
         var old = icon.Icon;
         icon.Icon = (Icon)Icon.FromHandle(handle).Clone();
@@ -136,11 +153,21 @@ class Tray : ApplicationContext
         credit.Text = "Credit     " + Billing.Money(b.Balance);
         monthly.Text = $"Month   {Billing.Money(b.Spent)} / {b.CapText}";
         status.Text = $"{b.Account}   •   Updated {DateTime.Now:t}";
-        icon.Text = $"Fireworks • {remaining.Text} left\n{credit.Text}\n{monthly.Text}";
-        Draw(level == 2 ? Color.Salmon : level == 1 ? Color.Orange : Color.FromArgb(74,222,128));
+        var visible = config.Percent ? b.Percentage(config.Total) : remaining.Text;
+        icon.Text = config.Percent ? $"Fireworks • {visible} left" : $"Fireworks • {remaining.Text} left\n{credit.Text}\n{monthly.Text}";
+        Draw(level == 2 ? Color.Salmon : level == 1 ? Color.Orange : Color.FromArgb(74,222,128),
+            config.Percent ? visible : null);
         if (level > lastLevel)
-            icon.ShowBalloonTip(8000,"Fireworks AI",remaining.Text+" remaining",ToolTipIcon.Warning);
+            icon.ShowBalloonTip(8000,"Fireworks AI",visible+" remaining",ToolTipIcon.Warning);
         lastLevel = level;
+    }
+
+    internal void CheckPercentage(string expected)
+    {
+        if (icon.Text.Contains('$') || !icon.Text.Contains(expected))
+            throw new Exception("Unexpected tray tooltip");
+        using var bitmap = icon.Icon!.ToBitmap();
+        bitmap.Save("percentage.png", System.Drawing.Imaging.ImageFormat.Png);
     }
 
     internal void Capture(string path)
@@ -154,12 +181,16 @@ class Tray : ApplicationContext
     void Configure()
     {
         popup.Hide();
-        using var form = new Form { Text="Fireworks AI settings", ClientSize=new Size(390,275),
+        using var form = new Form { Text="Fireworks AI settings", ClientSize=new Size(390,370),
             StartPosition=FormStartPosition.CenterScreen, FormBorderStyle=FormBorderStyle.FixedDialog,
             MaximizeBox=false, AutoScaleMode=AutoScaleMode.Dpi, AutoScaleDimensions=new SizeF(96,96) };
         var key = new TextBox { Text=config.Key, UseSystemPasswordChar=true };
         var account = new TextBox { Text=config.Account };
         var warning = new NumericUpDown { Maximum=1000000, Value=config.Warning };
+        var percent = new CheckBox { Text="Show percentage in tray and alerts", Checked=config.Percent };
+        var total = new NumericUpDown { Maximum=10000000, Minimum=0.01m, DecimalPlaces=2,
+            Value=config.Total, Enabled=percent.Checked };
+        percent.CheckedChanged += (_,_) => total.Enabled = percent.Checked;
         var startup = new CheckBox { Text="Start at login", Checked=StartupManager.IsEnabled() };
         var save = new Button { Text="Save", DialogResult=DialogResult.OK };
         void Field(Control c, int y, string label) {
@@ -170,12 +201,14 @@ class Tray : ApplicationContext
         Field(key,12,"API key (clear to disconnect)");
         Field(account,70,"Account ID (optional for one account)");
         Field(warning,128,"Warn at or below (USD)");
-        startup.SetBounds(16,190,200,25);
-        save.SetBounds(270,226,100,32);
-        form.Controls.AddRange(new Control[]{startup, save});
+        percent.SetBounds(16,187,354,25);
+        Field(total,220,"Total for 100% (USD)");
+        startup.SetBounds(16,282,200,25);
+        save.SetBounds(270,320,100,32);
+        form.Controls.AddRange(new Control[]{percent, startup, save});
         form.AcceptButton=save;
         if (form.ShowDialog()!=DialogResult.OK) return;
-        var next = new Settings(key.Text.Trim(),account.Text.Trim(),(int)warning.Value);
+        var next = new Settings(key.Text.Trim(),account.Text.Trim(),(int)warning.Value,percent.Checked,total.Value);
         try {
             Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
             File.WriteAllBytes(FilePath, ProtectedData.Protect(JsonSerializer.SerializeToUtf8Bytes(next),
