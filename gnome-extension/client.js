@@ -16,12 +16,13 @@ export function lookup() {
 
 export const usd = n => n.toLocaleString('en-US', {style: 'currency', currency: 'USD'});
 
-export function percentage(left, total) {
+export function usedPercentage(left, total) {
     if (!(total > 0)) return '—';
-    if (left <= 0) return '0%';
-    const ratio = left * 100 / total;
-    if (ratio < 1) return '<1%';
-    return Math.min(100, Math.round(ratio + 1e-10)) + '%';
+    if (left <= 0) return '100%';
+    if (left >= total) return '0%';
+    const ratio = (total - left) * 100 / total;
+    if (ratio + 1e-10 < 1) return '<1%';
+    return Math.min(99, Math.round(ratio + 1e-10)) + '%';
 }
 
 export function budget(money, quota, warning) {

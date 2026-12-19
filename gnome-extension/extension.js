@@ -7,7 +7,7 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
-import {read, lookup, usd, percentage} from './client.js';
+import {read, lookup, usd, usedPercentage} from './client.js';
 
 export default class Fireworks extends Extension {
     enable() {
@@ -78,13 +78,14 @@ export default class Fireworks extends Extension {
             this.label.style_class = 'fw-amount ' + color;
             this.amount.style_class = 'fw-hero ' + color;
             this.amount.text = usd(b.left);
-            this.label.text = this.settings.get_boolean('percent')
-                ? percentage(b.left, this.settings.get_double('total')) : this.amount.text;
+            const percent = this.settings.get_boolean('percent');
+            this.label.text = percent
+                ? usedPercentage(b.left, this.settings.get_double('total')) : this.amount.text;
             this.credit.text = 'Credit     ' + usd(b.credit);
             this.month.text = 'Month    ' + usd(b.spent) + ' / ' + b.capText;
             this.status.text = b.account + '   •   Updated ' + new Date().toLocaleTimeString();
             if (b.level > this.level)
-                Main.notify('Fireworks AI', this.label.text + ' remaining');
+                Main.notify('Fireworks AI', this.label.text + (percent ? ' used' : ' remaining'));
             this.level = b.level;
         } catch (e) {
             if (session === this.session)

@@ -6,10 +6,18 @@ foreach (var (credit, used, expected, level) in new[] {
 }
 if (new Billing("demo", 1, 0, 9999999).CapText != "∞" || new Billing("demo", 1, 0, 100).CapText != "$100.00") throw new Exception("Cap display");
 foreach (var (left, total, expected) in new[] {
-    (0m,250,"0%"), (0.01m,250,"<1%"), (125m,250,"50%"), (246.33m,250,"99%"),
-    (400m,250,"100%"), (90m,120,"75%"), (7m,0,"—")
+    (0m,250,"100%"),
+    (0.01m,250,"99%"),
+    (25m,250,"90%"),
+    (125m,250,"50%"),
+    (246.33m,250,"1%"),
+    (249.99m,250,"<1%"),
+    (250m,250,"0%"),
+    (400m,250,"0%"),
+    (90m,120,"25%"),
+    (7m,0,"—")
 })
-    if (new Billing("demo",left,0,1000).Percentage(total) != expected) throw new Exception("Percentage mismatch");
+    if (new Billing("demo",left,0,1000).UsedPercentage(total) != expected) throw new Exception("Percentage mismatch");
 if (args.Contains("--live")) {
     var result = await Billing.Read(Console.ReadLine()!.Trim(), "");
     Console.WriteLine(Billing.Money(result.Remaining));

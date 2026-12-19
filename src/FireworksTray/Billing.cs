@@ -6,12 +6,14 @@ record Billing(string Account, decimal Balance, decimal Spent, decimal Cap)
 {
     public string CapText => Cap == 9999999m ? "∞" : Money(Cap);
     public decimal Remaining => Math.Max(0, Math.Min(Balance, Cap - Spent));
-    public string Percentage(decimal total)
+    public string UsedPercentage(decimal total)
     {
         if (total <= 0) return "—";
-        if (Remaining == 0) return "0%";
-        if (Remaining * 100 < total) return "<1%";
-        return Math.Min(100m, decimal.Round(Remaining * 100 / total, 0,
+        if (Remaining == 0) return "100%";
+        if (Remaining >= total) return "0%";
+        var used = total - Remaining;
+        if (used * 100 < total) return "<1%";
+        return Math.Min(99m, decimal.Round(used * 100 / total, 0,
             MidpointRounding.AwayFromZero)) + "%";
     }
 

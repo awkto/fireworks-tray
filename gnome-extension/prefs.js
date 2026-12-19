@@ -20,9 +20,9 @@ export default class Preferences extends ExtensionPreferences {
         group.add(key);
         group.add(account);
         group.add(warning);
-        const percent = new Adw.SwitchRow({title: 'Show percentage in tray and alerts',
+        const percent = new Adw.SwitchRow({title: 'Show % used in tray and alerts',
             active: settings.get_boolean('percent')});
-        const total = new Adw.SpinRow({title: 'Total for 100% (USD)', digits: 2,
+        const total = new Adw.SpinRow({title: 'Starting balance (USD)', digits: 2,
             sensitive: percent.active, adjustment: new Gtk.Adjustment({
                 lower: 0.01, upper: 10000000, step_increment: 1, value: settings.get_double('total')})});
         percent.connect('notify::active', () => { total.sensitive = percent.active; });

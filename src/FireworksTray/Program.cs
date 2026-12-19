@@ -153,12 +153,12 @@ class Tray : ApplicationContext
         credit.Text = "Credit     " + Billing.Money(b.Balance);
         monthly.Text = $"Month   {Billing.Money(b.Spent)} / {b.CapText}";
         status.Text = $"{b.Account}   •   Updated {DateTime.Now:t}";
-        var visible = config.Percent ? b.Percentage(config.Total) : remaining.Text;
-        icon.Text = config.Percent ? $"Fireworks • {visible} left" : $"Fireworks • {remaining.Text} left\n{credit.Text}\n{monthly.Text}";
+        var visible = config.Percent ? b.UsedPercentage(config.Total) : remaining.Text;
+        icon.Text = config.Percent ? $"Fireworks • {visible} used" : $"Fireworks • {remaining.Text} left\n{credit.Text}\n{monthly.Text}";
         Draw(level == 2 ? Color.Salmon : level == 1 ? Color.Orange : Color.FromArgb(74,222,128),
             config.Percent ? visible : null);
         if (level > lastLevel)
-            icon.ShowBalloonTip(8000,"Fireworks AI",visible+" remaining",ToolTipIcon.Warning);
+            icon.ShowBalloonTip(8000,"Fireworks AI",visible + (config.Percent ? " used" : " remaining"),ToolTipIcon.Warning);
         lastLevel = level;
     }
 
@@ -187,7 +187,7 @@ class Tray : ApplicationContext
         var key = new TextBox { Text=config.Key, UseSystemPasswordChar=true };
         var account = new TextBox { Text=config.Account };
         var warning = new NumericUpDown { Maximum=1000000, Value=config.Warning };
-        var percent = new CheckBox { Text="Show percentage in tray and alerts", Checked=config.Percent };
+        var percent = new CheckBox { Text="Show % used in tray and alerts", Checked=config.Percent };
         var total = new NumericUpDown { Maximum=10000000, Minimum=0.01m, DecimalPlaces=2,
             Value=config.Total, Enabled=percent.Checked };
         percent.CheckedChanged += (_,_) => total.Enabled = percent.Checked;
@@ -202,7 +202,7 @@ class Tray : ApplicationContext
         Field(account,70,"Account ID (optional for one account)");
         Field(warning,128,"Warn at or below (USD)");
         percent.SetBounds(16,187,354,25);
-        Field(total,220,"Total for 100% (USD)");
+        Field(total,220,"Starting balance (USD)");
         startup.SetBounds(16,282,200,25);
         save.SetBounds(270,320,100,32);
         form.Controls.AddRange(new Control[]{percent, startup, save});

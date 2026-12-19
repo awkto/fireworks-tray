@@ -21,13 +21,15 @@ Billing can lag behind usage. Other service limits and automatic credit reloads 
 
 ## Percentage mode
 
-In Settings, enable **Show percentage in tray and alerts**, enter **Total for 100% (USD)**
-and save. The default reference is $250. With $125 available, the tray shows 50%.
+In Settings, enable **Show % used in tray and alerts**, enter **Starting balance (USD)**
+and save. The default reference is $250. With $25 available, the tray shows 90% used.
 After a top-up, adjust the total yourself if your reference amount changes.
 The setting is local and has no effect on Fireworks billing or auto-reload.
 
-The percentage uses available dollars after applying the monthly cap. It rounds to
-the nearest whole percent, shows <1% for small positive amounts and stops at 100%.
+Usage starts at 0% when available funds meet or exceed the starting balance.
+It rises as available dollars fall, including when the monthly cap limits spending.
+The tray shows <1% for small positive usage and rounds to the nearest whole percent
+up to 99%. Only zero available funds shows 100%.
 Windows replaces the burst with the percentage. Both trays and their alerts hide
 dollar values in this mode. Click to see the full dollar breakdown.
 The low balance warning is still set in dollars.
